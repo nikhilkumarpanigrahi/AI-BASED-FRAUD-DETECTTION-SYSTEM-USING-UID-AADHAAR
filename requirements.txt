@@ -1,0 +1,18 @@
+
+flask
+ultralytics
+opencv-python
+pillow
+pytesseract
+easyocr
+numpy
+huggingface-hub
+scikit-image
+gunicorn
+waitress
+werkzeug>=2.0.0
+python-dotenv
+
+# Optional: `face-recognition` (and its dependency `dlib`) is intentionally omitted
+# on Windows by default because building `dlib` requires CMake and MSVC build tools.
+# Install it only if you have the build toolchain or use conda prebuilt packages.

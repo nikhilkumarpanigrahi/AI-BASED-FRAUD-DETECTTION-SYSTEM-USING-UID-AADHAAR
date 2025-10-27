@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Aadhaar Verification Result</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f6fa;
+            margin: 0;
+            padding: 0;
+            color: #2d3436;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .header h1 {
+            color: #2d3436;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .valid {
+            background-color: #dff9eb;
+            color: #219653;
+            border: 1px solid #27ae60;
+        }
+        .invalid {
+            background-color: #ffebee;
+            color: #c0392b;
+            border: 1px solid #e74c3c;
+        }
+        .info-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .field {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+        }
+        .field-label {
+            font-weight: 500;
+            color: #34495e;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        .field-value {
+            color: #2d3436;
+            font-size: 1.2em;
+            word-break: break-word;
+        }
+        .issues {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #fff8e1;
+            border: 1px solid #ffcc80;
+            border-radius: 10px;
+        }
+        .issues h3 {
+            color: #f39c12;
+            margin-top: 0;
+        }
+        .issues ul {
+            margin: 15px 0;
+            padding-left: 25px;
+            color: #e67e22;
+        }
+        .issues li {
+            margin: 8px 0;
+            font-size: 1.1em;
+        }
+        .timestamp {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 30px;
+        }
+        .icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+        .back-button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        .back-button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+        <div class="container">
+        <div class="header">
+            <h1>Aadhaar Verification Result</h1>
+            <p>Analysis completed at {{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        </div>
+
+        {% if issues %}
+        <div class="status invalid">
+            <span class="icon">⚠️</span>
+            <span>INVALID - Issues detected</span>
+        </div>
+        {% else %}
+        <div class="status valid">
+            <span class="icon">✓</span>
+            <span>VALID - No issues detected</span>
+        </div>
+        {% endif %}
+
+        <div class="info-section">
+            <h2>Extracted Information</h2>
+            
+            {% if text.aadhaar_number %}
+            <div class="field">
+                <div class="field-label">Aadhaar Number</div>
+                <div class="field-value">{{ text.aadhaar_number[:4] }}-xxxx-{{ text.aadhaar_number[-4:] }}</div>
+            </div>
+            {% endif %}
+
+            {% if text.name %}
+            <div class="field">
+                <div class="field-label">Name</div>
+                <div class="field-value">{{ text.name }}</div>
+            </div>
+            {% endif %}
+
+            {% if text.dob %}
+            <div class="field">
+                <div class="field-label">Date of Birth</div>
+                <div class="field-value">{{ text.dob }}</div>
+            </div>
+            {% endif %}
+
+            {% if text.format %}
+            <div class="field">
+                <div class="field-label">Document Format</div>
+                <div class="field-value">{{ text.format }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if issues %}
+        <div class="issues">
+            <h3>⚠️ Verification Issues</h3>
+            <ul>
+                {% for issue in issues %}
+                <li>{{ issue }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="/" class="back-button">← Back to Upload</a>
+        </div>
+
+        <div class="timestamp">
+            <p>Document processed on {{ now.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        </div>
+```
+        <h1>Aadhaar Verification Result</h1>
+        
+        <div class="status {% if not issues %}valid{% else %}invalid{% endif %}">
+            {% if not issues %}
+                ✓ VALID - No issues detected
+            {% else %}
+                ⚠ INVALID - Issues detected
+            {% endif %}
+        </div>
+
+        <h2>Extracted Information</h2>
+        <div class="field">
+            <pre>{{ text }}</pre>
+            {% if 'age' in text %}
+            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #ddd;">
+                <strong>Current Age:</strong> {{ text.age }} years (as of {{ now.strftime('%d %B %Y') }})
+            </div>
+            {% endif %}
+        </div>
+
+        {% if issues %}
+        <div class="issues">
+            <h3>⚠ Verification Issues</h3>
+            <ul>
+            {% for i in issues %}
+                <li>{{ i }}</li>
+            {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

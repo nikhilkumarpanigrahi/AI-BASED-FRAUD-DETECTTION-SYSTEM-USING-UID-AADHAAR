@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Aadhaar Verification System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #2d3436;
+            font-size: 2.5em;
+            margin: 0 0 10px 0;
+        }
+        .header p {
+            color: #636e72;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin: 0;
+        }
+        .upload-area {
+            border: 2px dashed #b2bec3;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: #6c5ce7;
+            background: #f8f9fa;
+        }
+        .upload-icon {
+            font-size: 3em;
+            color: #6c5ce7;
+            margin-bottom: 15px;
+        }
+        .upload-text {
+            color: #2d3436;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+        .upload-subtext {
+            color: #636e72;
+            font-size: 0.9em;
+        }
+        .file-input {
+            display: none;
+        }
+        .submit-btn {
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        .submit-btn:hover {
+            background: #5f48e6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108,92,231,0.4);
+        }
+        .submit-btn:disabled {
+            background: #b2bec3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .features {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+        .feature {
+            padding: 15px;
+        }
+        .feature-icon {
+            font-size: 1.5em;
+            color: #6c5ce7;
+            margin-bottom: 10px;
+        }
+        .feature-title {
+            color: #2d3436;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        .feature-desc {
+            color: #636e72;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        #preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Aadhaar Card Verification</h1>
+            <p>Secure, accurate, and instant verification of Aadhaar cards using advanced AI technology</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" action="/process" id="upload-form">
+            <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click();">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Click or drag to upload Aadhaar card</div>
+                <div class="upload-subtext">Supports JPG, PNG, PDF up to 5MB</div>
+                <img id="preview-image" src="" alt="Preview">
+            </div>
+            <input type="file" name="aadhaar_file" id="file-input" class="file-input" accept="image/*,.pdf" required>
+            <button type="submit" class="submit-btn" id="submit-btn" disabled>Verify Now</button>
+        </form>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <div class="feature-title">Secure</div>
+                <div class="feature-desc">End-to-end encrypted processing</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Fast</div>
+                <div class="feature-desc">Results in seconds</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎯</div>
+                <div class="feature-title">Accurate</div>
+                <div class="feature-desc">AI-powered verification</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('file-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const previewImage = document.getElementById('preview-image');
+        const uploadText = document.querySelector('.upload-text');
+        const uploadSubtext = document.querySelector('.upload-subtext');
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    this.value = '';
+                    return;
+                }
+
+                submitBtn.disabled = false;
+                uploadText.textContent = 'Selected: ' + file.name;
+                uploadSubtext.textContent = 'Click "Verify Now" to proceed';
+
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                        previewImage.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+
+        // Add form submission feedback
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+            submitBtn.style.background = '#95a5a6';
+            
+            // Show processing message
+            uploadText.textContent = 'Processing your Aadhaar card...';
+            uploadSubtext.textContent = 'Please wait, this will only take a few seconds';
+        });
+
+        // Drag and drop support
+        const uploadArea = document.getElementById('upload-area');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            uploadArea.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            uploadArea.style.borderColor = '#6c5ce7';
+            uploadArea.style.backgroundColor = '#f8f9fa';
+        }
+
+        function unhighlight(e) {
+            uploadArea.style.borderColor = '#b2bec3';
+            uploadArea.style.backgroundColor = 'white';
+        }
+
+        uploadArea.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            fileInput.files = files;
+            fileInput.dispatchEvent(new Event('change'));
+        }
+    </script>
+</body>
+</html>

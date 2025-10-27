@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Processing Aadhaar Card</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #2d3436;
+            font-size: 2.5em;
+            margin: 0 0 10px 0;
+        }
+        .header p {
+            color: #636e72;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin: 0;
+        }
+        .processing-icon {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: spin 2s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .progress-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        .progress-text {
+            color: #2d3436;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        .status-text {
+            color: #636e72;
+            font-size: 1em;
+            margin: 20px 0;
+        }
+        .steps {
+            text-align: left;
+            margin: 20px 0;
+        }
+        .step {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        .step:last-child {
+            border-bottom: none;
+        }
+        .step-icon {
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+        .step.completed .step-icon {
+            color: #27ae60;
+        }
+        .step.current .step-icon {
+            color: #6c5ce7;
+        }
+        .step.pending .step-icon {
+            color: #bdc3c7;
+        }
+        .error-message {
+            background: #ffebee;
+            color: #c0392b;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Processing Aadhaar Card</h1>
+            <p>Please wait while we analyze your document...</p>
+        </div>
+
+        <div class="processing-icon">⚙️</div>
+
+        <div class="progress-container">
+            <div class="progress-text" id="progress-text">Initializing...</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="status-text" id="status-text">Loading AI models...</div>
+        </div>
+
+        <div class="steps">
+            <div class="step completed" id="step-1">
+                <span class="step-icon">✓</span>
+                <span>File uploaded successfully</span>
+            </div>
+            <div class="step pending" id="step-2">
+                <span class="step-icon">⏳</span>
+                <span>Loading AI models</span>
+            </div>
+            <div class="step pending" id="step-3">
+                <span class="step-icon">⏳</span>
+                <span>Extracting text from image</span>
+            </div>
+            <div class="step pending" id="step-4">
+                <span class="step-icon">⏳</span>
+                <span>Validating Aadhaar data</span>
+            </div>
+            <div class="step pending" id="step-5">
+                <span class="step-icon">⏳</span>
+                <span>Generating verification report</span>
+            </div>
+        </div>
+
+        <div id="error-container" style="display: none;">
+            <div class="error-message">
+                <h3>⚠️ Processing Error</h3>
+                <p id="error-message">An error occurred while processing your document.</p>
+                <a href="/" style="color: #3498db; text-decoration: none;">← Try Again</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const taskId = '{{ task_id }}';
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const statusText = document.getElementById('status-text');
+        const errorContainer = document.getElementById('error-container');
+        const errorMessage = document.getElementById('error-message');
+
+        const steps = [
+            { id: 'step-1', text: 'File uploaded successfully', progress: 20 },
+            { id: 'step-2', text: 'Loading AI models', progress: 40 },
+            { id: 'step-3', text: 'Extracting text from image', progress: 60 },
+            { id: 'step-4', text: 'Validating Aadhaar data', progress: 80 },
+            { id: 'step-5', text: 'Generating verification report', progress: 100 }
+        ];
+
+        function updateProgress(progress, status) {
+            progressFill.style.width = progress + '%';
+            progressText.textContent = Math.round(progress) + '% Complete';
+            statusText.textContent = status;
+
+            // Update step indicators
+            steps.forEach((step, index) => {
+                const stepElement = document.getElementById(step.id);
+                if (progress >= step.progress) {
+                    stepElement.className = 'step completed';
+                    stepElement.querySelector('.step-icon').textContent = '✓';
+                } else if (progress >= step.progress - 20) {
+                    stepElement.className = 'step current';
+                    stepElement.querySelector('.step-icon').textContent = '⏳';
+                } else {
+                    stepElement.className = 'step pending';
+                    stepElement.querySelector('.step-icon').textContent = '⏳';
+                }
+            });
+        }
+
+        function showError(message) {
+            errorContainer.style.display = 'block';
+            errorMessage.textContent = message;
+        }
+
+        function checkStatus() {
+            fetch(`/api/status/${taskId}`)
+                .then(response => {
+                    // If response is not OK, try to parse JSON error body and surface it.
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            try {
+                                const json = JSON.parse(text);
+                                throw new Error(json.error || `Server returned ${response.status}`);
+                            } catch (e) {
+                                throw new Error(`Server returned ${response.status}`);
+                            }
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.status === 'completed') {
+                        window.location.href = data.redirect;
+                    } else if (data.status === 'error') {
+                        showError(data.error || 'Processing failed.');
+                    } else if (data.status === 'processing') {
+                        updateProgress(data.progress, getStatusText(data.progress));
+                        setTimeout(checkStatus, 1000);
+                    } else if (data && data.error) {
+                        // Some endpoints may return an error object without a non-OK status.
+                        showError(data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking status:', error);
+                    showError(error.message || 'Failed to check processing status. Please try again.');
+                });
+        }
+
+        function getStatusText(progress) {
+            if (progress < 20) return 'Initializing...';
+            if (progress < 40) return 'Loading AI models...';
+            if (progress < 60) return 'Extracting text from image...';
+            if (progress < 80) return 'Validating Aadhaar data...';
+            if (progress < 100) return 'Generating verification report...';
+            return 'Processing complete!';
+        }
+
+        // Start checking status
+        checkStatus();
+    </script>
+</body>
+</html>
